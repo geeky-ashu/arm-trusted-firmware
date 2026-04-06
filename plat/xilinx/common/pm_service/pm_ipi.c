@@ -183,6 +183,10 @@ static enum pm_ret_status pm_ipi_buff_read(const struct pm_proc *proc,
 	 * buf-2: unused
 	 * buf-3: unused
 	 */
+	if (count > (size_t)IPI_BUFFER_MAX_WORDS) {
+		count = (size_t)IPI_BUFFER_MAX_WORDS;
+	}
+
 	for (i = 0U; i < count; i++) {
 		value[i] = mmio_read_32(buffer_base + ((i + 1U) * PAYLOAD_ARG_SIZE));
 	}
@@ -201,7 +205,7 @@ static enum pm_ret_status pm_ipi_buff_read(const struct pm_proc *proc,
 		/* Payload data is invalid as CRC validation failed
 		 * Clear the payload to avoid leakage of data to upper layers
 		 */
-		memset(value, 0, count);
+		memset(value, 0, count * sizeof(uint32_t));
 	}
 #endif
 
@@ -247,7 +251,7 @@ enum pm_ret_status pm_ipi_buff_read_callb(uint32_t *value, size_t count)
 		/* Payload data is invalid as CRC validation failed
 		 * Clear the payload to avoid leakage of data to upper layers
 		 */
-		memset(value, 0, local_count);
+		memset(value, 0, local_count * sizeof(uint32_t));
 	}
 #endif
 	return ret;
