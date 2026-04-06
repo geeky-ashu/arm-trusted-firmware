@@ -114,16 +114,19 @@ static int lfa_activate(uint32_t component_id, uint64_t flags,
 	int ret = LFA_ACTIVATION_FAILED;
 	struct lfa_component_ops *activator;
 
-	if ((lfa_component_count == 0U) ||
-	    (!lfa_components[component_id].activation_pending) ||
-	    (current_activation.prime_status != PRIME_COMPLETE)) {
+	if (lfa_component_count == 0U) {
 		return LFA_COMPONENT_WRONG_STATE;
 	}
 
-	/* Check if fw_seq_id is in range. */
+	/* Check if component_id is in range before any array access. */
 	if ((component_id >= lfa_component_count) ||
 	    (current_activation.component_id != component_id)) {
 		return LFA_INVALID_PARAMETERS;
+	}
+
+	if ((!lfa_components[component_id].activation_pending) ||
+	    (current_activation.prime_status != PRIME_COMPLETE)) {
+		return LFA_COMPONENT_WRONG_STATE;
 	}
 
 	if (lfa_components[component_id].activator == NULL) {
@@ -176,14 +179,17 @@ static int lfa_prime(uint32_t component_id, uint64_t *flags)
 	int ret = LFA_SUCCESS;
 	struct lfa_component_ops *activator;
 
-	if (lfa_component_count == 0U ||
-	    !lfa_components[component_id].activation_pending) {
+	if (lfa_component_count == 0U) {
 		return LFA_WRONG_STATE;
 	}
 
-	/* Check if fw_seq_id is in range. */
+	/* Check if component_id is in range before any array access. */
 	if (component_id >= lfa_component_count) {
 		return LFA_INVALID_PARAMETERS;
+	}
+
+	if (!lfa_components[component_id].activation_pending) {
+		return LFA_WRONG_STATE;
 	}
 
 	if (lfa_components[component_id].activator == NULL) {
