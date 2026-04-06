@@ -174,6 +174,7 @@ uint32_t ipi_mb_enquire_status(uint32_t local, uint32_t remote)
 void ipi_mb_notify(uint32_t local, uint32_t remote, uint32_t is_blocking)
 {
 	uint32_t status;
+	uint32_t timeout = 10000U;
 	uint64_t trig_offset = (uint64_t)(IPI_REG_BASE(local) + IPI_TRIG_OFFSET);
 	uint64_t obr_offset = (uint64_t)(IPI_REG_BASE(local) + IPI_OBR_OFFSET);
 
@@ -182,7 +183,13 @@ void ipi_mb_notify(uint32_t local, uint32_t remote, uint32_t is_blocking)
 	if (is_blocking != 0U) {
 		do {
 			status = mmio_read_32(obr_offset);
-		} while ((status & IPI_BIT_MASK(remote)) != 0U);
+			timeout--;
+		} while (((status & IPI_BIT_MASK(remote)) != 0U) &&
+			 (timeout > 0U));
+		if (timeout == 0U) {
+			WARN("IPI notification to remote %u timed out\n",
+			     remote);
+		}
 	}
 }
 
